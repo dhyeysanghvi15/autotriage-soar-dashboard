@@ -17,6 +17,11 @@ AutoTriage groups related alerts into cases, scores them and records each decisi
 - Webhook ingest: `/webhook/alerts`
 - Prometheus: `/metrics`
 
+
+![Simulated case escalated to the SOC with an entity graph and recommended review](docs/dashboard.png)
+
+The seeded test links a user, workstation and IP address to one escalated case. The analyst can inspect the supporting evidence before acting.
+
 ## Run In 60 Seconds (Docker)
 
 ```bash
