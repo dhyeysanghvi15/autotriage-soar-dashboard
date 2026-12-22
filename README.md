@@ -1,10 +1,16 @@
-# AutoTriage — Cybersecurity Automation + SOAR Demo
+# AutoTriage · Security alert correlation and response
 
 [![CI](https://github.com/dhyeysanghvi15/autotriage-soar-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/dhyeysanghvi15/autotriage-soar-dashboard/actions/workflows/ci.yml)
 
-AutoTriage runs a deterministic SOAR pipeline (ingest → normalize → fingerprint → dedup → correlate → enrich → score → decide → route → ticket/close) with an append-only SQLite event store, replay experiments, Prometheus metrics, and a same-origin React dashboard.
+[![MIT license](https://img.shields.io/badge/license-MIT-16796f)](LICENSE)
 
-**One URL demo:**
+AutoTriage groups related alerts into cases, scores them and records each decision in an append-only SQLite event log. An analyst can use the React dashboard to replay a case and see why the worker opened a ticket.
+
+[Run the demo](#run-in-60-seconds-docker) · [Architecture](#architecture) · [Test report](TEST_REPORT.md) · [Runbook](autotriage/docs/runbook.md)
+
+**Local benchmark.** The [recorded run](TEST_REPORT.md) ingested 1,000 synthetic alerts at **312.9 alerts/s** with zero failed events. That rate measures ingestion. Worker processing time is reported separately. Run `make perf` after setup to measure on your machine.
+
+**Local endpoints**
 
 - Dashboard: `/` (static React app served by FastAPI)
 - API: `/api/*`
@@ -12,6 +18,12 @@ AutoTriage runs a deterministic SOAR pipeline (ingest → normalize → fingerpr
 - Prometheus: `/metrics`
 
 ## Run In 60 Seconds (Docker)
+
+```bash
+git clone https://github.com/dhyeysanghvi15/autotriage-soar-dashboard.git
+cd autotriage-soar-dashboard
+```
+
 
 ```bash
 make docker-build
@@ -31,7 +43,8 @@ make run
 In a separate terminal:
 
 ```bash
-python -m autotriage.cli.main ingest-file data/sample_alerts/vendor_a.jsonl
+cd autotriage
+.venv/bin/python -m autotriage.cli.main ingest-file data/sample_alerts/vendor_a.jsonl
 ```
 
 ## Verify (Tests)
@@ -68,24 +81,14 @@ make perf
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph Ingestion
-    A[Webhook /webhook/alerts] --> B["SQLite alerts queue"]
-  end
-  B --> C[Worker: pipeline orchestrator]
-  C --> D["SQLite event store"]
-  C --> E["SQLite cases - entities - edges"]
-  C --> F["SQLite tickets"]
-  subgraph APIs
-    G[FastAPI /api/*, /metrics, /healthz]
-    H["Static dashboard - Vite/React"]
-  end
-  G --> E
-  G --> D
-  H -->|same-origin| G
-  G --> I[/metrics Prometheus/]
-  C --> G
-  G --> J["/playbooks/*.md - limited"]
+flowchart TD
+  A["FastAPI webhook"] --> B["SQLite alert queue"]
+  B --> C["Worker · normalize, deduplicate and score"]
+  C --> D["Cases and tickets"]
+  C --> E["Append-only decision log"]
+  D --> F["FastAPI read endpoints"]
+  E --> F
+  F --> G["React dashboard"]
 ```
 
 ## What this demonstrates
