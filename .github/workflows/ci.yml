@@ -44,12 +44,12 @@ jobs:
           cp -R web/dist/* autotriage/app/static/
       - name: E2E (Playwright)
         working-directory: autotriage/web
-        run: npx playwright test --screenshot on
+        run: npx playwright test
       - name: Keep dashboard previews from seeded browser tests
         uses: actions/upload-artifact@v4
         with:
           name: dashboard-previews
-          path: autotriage/web/test-results/**/test-finished-*.png
+          path: autotriage/web/test-results/**/*.png
           retention-days: 7
           if-no-files-found: warn
       - name: Docker build

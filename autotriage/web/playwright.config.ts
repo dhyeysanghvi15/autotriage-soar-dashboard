@@ -9,6 +9,7 @@ export default defineConfig({
   globalTeardown: "./e2e/global-teardown",
   use: {
     baseURL: "http://127.0.0.1:18080",
-    trace: "retain-on-failure"
+    trace: "retain-on-failure",
+    screenshot: process.env.CI ? "on" : "off"
   }
 });
